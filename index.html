@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily test</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily test">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<style>
+  :root {
+    --bg: #F6F6F1; --card: #FFFFFF; --text: #25302A; --muted: #55645A;
+    --accent: #4F6B57; --on-accent: #FFFFFF; --line: #DDE2DA; --good: #2F6B3F; --bad: #A33A2D;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121714; --card: #1B221E; --text: #E8ECE6; --muted: #A9B5AC;
+      --accent: #9DBBA5; --on-accent: #121714; --line: #2C3630; --good: #8CC79A; --bad: #E59585;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.5 -apple-system, system-ui, sans-serif;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 480px; margin: 0 auto; }
+  h1, h2 { font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; }
+  h1 { font-size: 30px; margin: 8px 0 4px; }
+  h2 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; margin: 16px 0; }
+  .btn {
+    display: block; width: 100%; min-height: 48px; border: 0; border-radius: 10px;
+    background: var(--accent); color: var(--on-accent); font: inherit; text-align: center;
+    text-decoration: none; padding: 12px; margin: 10px 0 0; cursor: pointer;
+  }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .row .btn { margin: 0; }
+  .test { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .test:first-of-type { border-top: 0; padding-top: 0; margin-top: 8px; }
+  .label { font-weight: 600; }
+  .result { font-size: 15px; margin-top: 8px; color: var(--muted); }
+  .result.yes { color: var(--good); } .result.no { color: var(--bad); }
+  .pill { display: inline-block; font-size: 14px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); }
+  video, canvas, img { width: 100%; border-radius: 10px; background: #000; display: block; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .shots img { aspect-ratio: 3 / 4; object-fit: cover; }
+  .back {
+    background: var(--accent); color: var(--on-accent); border-radius: 14px; padding: 16px; margin: 16px 0;
+  }
+  .back .btn { background: var(--on-accent); color: var(--accent); }
+  [hidden] { display: none !important; }
+  textarea { width: 100%; min-height: 120px; font: 14px/1.4 ui-monospace, monospace; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); padding: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="pill" id="mode">Checking…</span>
+  <h1>Daily test</h1>
+  <p class="muted" id="intro">Two quick checks before we build the real app. Do them from the home screen icon, not from Safari.</p>
+
+  <div class="back" id="returned" hidden>
+    <h2>Welcome back</h2>
+    <p>Did that link open Gospel Library at the right chapter?</p>
+    <div class="row">
+      <button class="btn" data-answer="yes">Yes</button>
+      <button class="btn" data-answer="no">No</button>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>1. Gospel Library links</h2>
+    <p class="muted">Tap each one. Go back to this app afterwards (swipe up and tap it, or use the top-left “◀” if it shows).</p>
+
+    <div class="test" data-test="web">
+      <div class="label">Normal web link</div>
+      <a class="btn" target="_self" href="https://www.churchofjesuschrist.org/study/scriptures/bofm/1-ne/3?lang=eng">Open 1 Nephi 3</a>
+      <div class="result" data-result></div>
+    </div>
+
+    <div class="test" data-test="web-new">
+      <div class="label">Web link, new window</div>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/32?lang=eng">Open Alma 32</a>
+      <div class="result" data-result></div>
+    </div>
+
+    <div class="test" data-test="app">
+      <div class="label">Gospel Library app link</div>
+      <a class="btn" href="gospellibrary://content/scriptures/bofm/ether/12">Open Ether 12</a>
+      <div class="result" data-result></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Camera</h2>
+    <p class="muted">Takes a back photo, then a front photo, inside the app. Nothing is saved or uploaded.</p>
+
+    <div class="test" data-test="camera">
+      <div class="label">In-app camera</div>
+      <button class="btn" id="camStart">Start camera</button>
+      <div id="camBox" hidden>
+        <p class="muted" id="camStep" style="margin-top:10px"></p>
+        <video id="video" playsinline muted autoplay></video>
+        <button class="btn" id="snap">Take photo</button>
+      </div>
+      <div class="shots" id="camShots" hidden><img id="shotBack" alt="Back photo"><img id="shotFront" alt="Front photo"></div>
+      <div class="result" data-result></div>
+    </div>
+
+    <div class="test" data-test="fallback">
+      <div class="label">Backup: iPhone camera</div>
+      <p class="muted" style="margin:4px 0 0">Only needed if the in-app camera fails.</p>
+      <label class="btn ghost">Back photo<input type="file" accept="image/*" capture="environment" id="fbBack" hidden></label>
+      <label class="btn ghost">Front photo<input type="file" accept="image/*" capture="user" id="fbFront" hidden></label>
+      <div class="shots" id="fbShots" hidden><img id="fbBackImg" alt=""><img id="fbFrontImg" alt=""></div>
+      <div class="result" data-result></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Send me the results</h2>
+    <p class="muted">Copy this and paste it to Claude.</p>
+    <textarea id="report" readonly></textarea>
+    <button class="btn" id="copy">Copy results</button>
+    <button class="btn ghost" id="reset">Start again</button>
+  </section>
+</main>
+
+<script>
+  const KEY = "daily-test-v1";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+  let state = load();
+
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  document.getElementById("mode").textContent = standalone ? "Running from home screen" : "Running in Safari";
+  if (!standalone) {
+    document.getElementById("intro").textContent =
+      "You're in Safari. Add this page to your home screen first (Share → Add to Home Screen), then open it from the icon.";
+  }
+
+  const labels = {
+    web: "Normal web link", "web-new": "Web link, new window", app: "Gospel Library app link",
+    camera: "In-app camera", fallback: "iPhone camera backup",
+  };
+  const set = (test, value, note) => {
+    state[test] = { value, note: note || "", at: new Date().toLocaleTimeString() };
+    save(state); render();
+  };
+
+  function render() {
+    document.querySelectorAll("[data-test]").forEach((el) => {
+      const r = state[el.dataset.test];
+      const out = el.querySelector("[data-result]");
+      out.className = "result" + (r ? (r.value === "yes" ? " yes" : r.value === "no" ? " no" : "") : "");
+      out.textContent = !r ? "" : r.value === "yes" ? "Worked" : r.value === "no" ? "Didn't work" + (r.note ? ": " + r.note : "") : r.note;
+    });
+    const ua = navigator.userAgent.match(/OS (\d+)_(\d+)/);
+    const lines = [
+      "Daily test results",
+      "Mode: " + (standalone ? "home screen" : "Safari"),
+      "iOS: " + (ua ? ua[1] + "." + ua[2] : "unknown"),
+      ...Object.keys(labels).map((k) => labels[k] + ": " + (state[k] ? (state[k].value === "yes" ? "worked" : state[k].value === "no" ? "failed" : "?") + (state[k].note ? " (" + state[k].note + ")" : "") : "not tried")),
+    ];
+    document.getElementById("report").value = lines.join("\n");
+  }
+
+  // Links: remember which one was tapped, then ask when the app is visible again.
+  document.querySelectorAll("[data-test] a").forEach((a) => {
+    a.addEventListener("click", () => {
+      state.pending = a.closest("[data-test]").dataset.test;
+      state.pendingAt = Date.now();
+      save(state);
+      if (a.protocol === "gospellibrary:") {
+        // If the app isn't installed, iOS shows an error and the page stays put.
+        setTimeout(() => { if (document.visibilityState === "visible" && state.pending === "app") showReturn(); }, 2500);
+      }
+    });
+  });
+  function showReturn() {
+    if (!state.pending) return;
+    document.getElementById("returned").hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") showReturn(); });
+  window.addEventListener("pageshow", showReturn);
+  document.querySelectorAll("[data-answer]").forEach((b) => b.addEventListener("click", () => {
+    const test = state.pending;
+    delete state.pending; delete state.pendingAt;
+    document.getElementById("returned").hidden = true;
+    if (b.dataset.answer === "yes") return set(test, "yes");
+    const note = prompt("What happened instead? (e.g. opened a web page, wrong chapter, nothing)") || "";
+    set(test, "no", note.trim());
+  }));
+  if (state.pending) showReturn();
+
+  // In-app camera: back, then front.
+  const video = document.getElementById("video");
+  let stream = null, step = 0;
+  const stop = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
+  async function openCam(facing) {
+    stop();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: facing } }, audio: false })
+      .catch(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false }));
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+  }
+  document.getElementById("camStart").addEventListener("click", async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return set("camera", "no", "camera not available here");
+    try {
+      step = 0;
+      document.getElementById("camBox").hidden = false;
+      document.getElementById("camStep").textContent = "Step 1 of 2: back camera";
+      await openCam("environment");
+    } catch (e) {
+      document.getElementById("camBox").hidden = true;
+      set("camera", "no", e.name === "NotAllowedError" ? "permission refused" : e.name || "error");
+    }
+  });
+  document.getElementById("snap").addEventListener("click", async () => {
+    const c = document.createElement("canvas");
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    if (!c.width) return set("camera", "no", "camera showed no picture");
+    c.getContext("2d").drawImage(video, 0, 0);
+    const url = c.toDataURL("image/jpeg", 0.8);
+    document.getElementById("camShots").hidden = false;
+    if (step === 0) {
+      document.getElementById("shotBack").src = url;
+      step = 1;
+      document.getElementById("camStep").textContent = "Step 2 of 2: front camera";
+      try { await openCam("user"); } catch (e) { stop(); document.getElementById("camBox").hidden = true; set("camera", "no", "front camera failed: " + (e.name || "error")); }
+    } else {
+      document.getElementById("shotFront").src = url;
+      stop();
+      document.getElementById("camBox").hidden = true;
+      set("camera", "yes");
+    }
+  });
+
+  // Backup: the iPhone's own camera.
+  const fb = {};
+  [["fbBack", "fbBackImg"], ["fbFront", "fbFrontImg"]].forEach(([inp, img]) => {
+    document.getElementById(inp).addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      document.getElementById(img).src = URL.createObjectURL(f);
+      document.getElementById("fbShots").hidden = false;
+      fb[inp] = true;
+      if (fb.fbBack && fb.fbFront) set("fallback", "yes");
+    });
+  });
+
+  document.getElementById("copy").addEventListener("click", async () => {
+    const t = document.getElementById("report");
+    try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand("copy"); }
+    document.getElementById("copy").textContent = "Copied";
+    setTimeout(() => (document.getElementById("copy").textContent = "Copy results"), 1500);
+  });
+  document.getElementById("reset").addEventListener("click", () => { state = {}; save(state); render(); });
+
+  render();
+</script>
+</body>
+</html>
